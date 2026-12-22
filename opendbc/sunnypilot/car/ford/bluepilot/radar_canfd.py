@@ -65,6 +65,10 @@ FORD_SP_FLAG_CANFD_RADAR = 1 << 17         # the radar's tracks replace 0x3D7 (a
 # platform (the TRON ones, the Expedition, the Bronco Sport, ...) learns it on the drive (SideCheck), as these are checked
 KNOWN_ORIENTATION: dict[str, float] = {
   CAR.FORD_F_150_MK14: -1.0,             # 2021-23 F-150 (row 1): a positive raw azimuth is to the left; 3 routes agree
+  # 2024-26 F-150: not from the records, measured on a 2025's drives. The radar read this way agreed with the blind-spot
+  # lights on 118 of 121 passes. Learnt on the drive it isn't safe: 2 of 26 logged stretches of up to 6 minutes settled on +1,
+  # and the wrong side moves the car toward the vehicle. Known, a stretch like that only turns the radar off for the drive
+  CAR.FORD_F_150_MK14_5: -1.0,
   CAR.FORD_F_150_LIGHTNING_MK1: -1.0,    # 2022 Lightning (row 14)
   CAR.FORD_MUSTANG_MACH_E_MK1: -1.0,     # 2021 Mach-E (row 2)
   CAR.FORD_RANGER_MK2: -1.0,             # 2024-25 Ranger (row 16)

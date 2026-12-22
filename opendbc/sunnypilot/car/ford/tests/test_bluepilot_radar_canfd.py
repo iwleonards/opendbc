@@ -200,6 +200,10 @@ class TestSide(unittest.TestCase):
     self.assertAlmostEqual(d[0], np.cos(0.1) * 20, places=5)
     self.assertAlmostEqual(y[0], np.sin(0.1) * 20, places=5)  # left is positive in openpilot
 
+  def test_2024_f150_positive_azimuth_is_left(self):
+    _, _, y, _ = self.side(CAR.FORD_F_150_MK14_5, 0.1)
+    self.assertAlmostEqual(y[0], np.sin(0.1) * 20, places=5)
+
   def test_escape_positive_azimuth_is_right(self):
     _, _, y, _ = self.side(CAR.FORD_ESCAPE_MK4_5, 0.1)
     self.assertAlmostEqual(y[0], -np.sin(0.1) * 20, places=5)
@@ -242,7 +246,7 @@ class TestSideCheck(unittest.TestCase):
 class TestUnknownSide(unittest.TestCase):
   """A CAN FD platform whose row Ford's records don't give: 0x3D7 until the drive's turns settle the side."""
   def setUp(self):
-    self.CP, self.CP_SP, self.RI = car_start(CAR.FORD_F_150_MK14_5, True)
+    self.CP, self.CP_SP, self.RI = car_start(CAR.FORD_EXPLORER_MK6_5, True)
     self.radar = self.RI.canfd
 
   def turn(self, orientation, scans=60):
@@ -641,7 +645,7 @@ class TestReverseAndFrozenGuard(unittest.TestCase):
 class TestYaw077SideCheck(unittest.TestCase):
   """SideCheck prefers bias-free 0x077 (VehYawComp_W_Actl) with exact lateral-offset geometry and 0x091 fallback."""
   def test_prefers_0x077_ignores_filler_and_handles_lateral_offset(self):
-    radar = rc.CanFdRadar(CarInterface.get_non_essential_params(CAR.FORD_F_150_MK14_5))
+    radar = rc.CanFdRadar(CarInterface.get_non_essential_params(CAR.FORD_EXPLORER_MK6_5))
     feed_yaw_comp(radar, 0xFFE * 0.03663 - 75)  # 0xFFE power-up filler ignored
     self.assertIsNone(radar.yaw_rate())
     feed_yaw(radar, -0.25)  # biased 0x091 used only while 0x077 is filler
