@@ -14,6 +14,7 @@ from opendbc.sunnypilot.car.ford.mads import MadsCarState
 from opendbc.sunnypilot.car.ford.bluepilot.carstate_ext import CarStateExt as BluePilotCarStateExt, can_messages, \
   CLUSTER_MIN_SPEED, CLUSTER_SPEED_HYST_GAP  # BluePilot (bp-full)
 from opendbc.sunnypilot.car.ford.carstate_ext import CarStateExt  # BluePilot (bp-full): Edge MK2
+from opendbc.sunnypilot.car.ford.bluepilot.lc_switch import LA_OFF  # BluePilot (bp-full)
 
 ButtonType = structs.CarState.ButtonEvent.Type
 GearShifter = structs.CarState.GearShifter
@@ -186,6 +187,9 @@ class CarState(CarStateBase, MadsCarState, CarStateExt):
     # Stock values from IPMA so that we can retain some stock functionality
     self.acc_tja_status_stock_values = cp_cam.vl["ACCDATA_3"]
     self.lkas_status_stock_values = cp_cam.vl["IPMA_Data"]
+    # BluePilot (bp-full): Ford's own lane centering switch (lc_switch.py), None until the camera has reported it
+    self.bp_ford_lane_centering = None if cp_cam.ts_nanos["IPMA_Data"]["LaActvStats_D_Dsply"] == 0 else \
+      self.lkas_status_stock_values["LaActvStats_D_Dsply"] != LA_OFF
     self.lka_stock_values = cp_cam.vl["Lane_Assist_Data1"]  # BluePilot (bp-full): lka_ext.py
 
     MadsCarState.update_mads(self, ret, can_parsers)

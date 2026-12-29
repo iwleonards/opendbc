@@ -42,6 +42,8 @@ def lane_assist(cc, dbc, lat_active, lc_state, camera=None, frames=3):
     acc_tja_status_stock_values = {s: 0 for s in stub["ACCDATA_3"].sigs}
     lkas_status_stock_values = {s: 0 for s in stub["IPMA_Data"].sigs}
     lka_stock_values = cam
+    bp_ford_lane_centering = None  # the camera hasn't reported it
+    lc_button = False
     pscm_lc_state = lc_state
     # the yaw the fallback's band is measured on (YAW-FORM-A's CarState fields): none, at the car's speed
     yaw_rate_meas = 0.0

@@ -12,6 +12,7 @@ from opendbc.sunnypilot.car.ford.bluepilot import fordcan_ext  # BluePilot (bp-f
 from opendbc.sunnypilot.car.ford.bluepilot.longitudinal_ext import LongitudinalExt  # BluePilot (bp-full)
 from opendbc.sunnypilot.car.ford.bluepilot.icbm import IcbmExt  # BluePilot (bp-full)
 from opendbc.sunnypilot.car.ford.bluepilot.hud_ext import HudExt  # BluePilot (bp-full)
+from opendbc.sunnypilot.car.ford.bluepilot.lc_switch import LcSwitch  # BluePilot (bp-full)
 from opendbc.sunnypilot.car.ford.bluepilot.lka_ext import LkaExt  # BluePilot (bp-full)
 from opendbc.sunnypilot.car.ford.bluepilot import turn_request  # BluePilot (bp-full)
 
@@ -50,6 +51,7 @@ class CarController(CarControllerBase):
     self.bp_long = LongitudinalExt()  # BluePilot (bp-full)
     self.bp_icbm = IcbmExt()  # BluePilot (bp-full)
     self.bp_hud = HudExt(CP)  # BluePilot (bp-full)
+    self.bp_lc_switch = LcSwitch(CP)  # BluePilot (bp-full): Ford's lane centering switch and dash message follow MADS
     self.bp_lka = LkaExt(CP)  # BluePilot (bp-full): Ford's own lane keeping while openpilot isn't steering
 
     self.apply_curvature_last = 0
@@ -87,6 +89,9 @@ class CarController(CarControllerBase):
     # BluePilot: held like a real press (a single frame took the camera 26 s or more), only while engaged and not on openpilot longitudinal
     elif ((CC.enabled or CC.latActive) and not self.CP.openpilotLongitudinalControl and CS.acc_tja_status_stock_values["Tja_D_Stat"] != 0
           and (self.frame % CarControllerParams.TJA_PRESS_STEP) < CarControllerParams.TJA_PRESS_FRAMES):
+      can_sends.append(fordcan.create_button_msg(self.packer, self.CAN.camera, CS.buttons_stock_values, tja_toggle=True))
+    # BluePilot (bp-full): on TRON, Ford's own lane centering switch and dash message follow MADS
+    if self.bp_lc_switch.press(CC_SP.mads.enabled, CS.bp_ford_lane_centering, CS.lc_button):
       can_sends.append(fordcan.create_button_msg(self.packer, self.CAN.camera, CS.buttons_stock_values, tja_toggle=True))
     can_sends.extend(self.bp_icbm.update(CC_SP, CS, self.packer, self.CAN, self.frame))  # BluePilot (bp-full): ICBM set-speed presses
 

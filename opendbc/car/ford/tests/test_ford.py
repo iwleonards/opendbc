@@ -359,6 +359,8 @@ class TestFordFallbackCarController(unittest.TestCase):  # BluePilot
       acc_tja_status_stock_values = {s: 0 for s in stub['ACCDATA_3'].sigs}
       lkas_status_stock_values = {s: 0 for s in stub['IPMA_Data'].sigs}
       lka_stock_values = {s: 0 for s in stub['Lane_Assist_Data1'].sigs}
+      bp_ford_lane_centering = None  # the camera hasn't reported it
+      lc_button = False
       pscm_lc_state = None
     CC = structs.CarControl(latActive=True, enabled=True, actuators=structs.CarControl.Actuators(curvature=request))
     sent = []
