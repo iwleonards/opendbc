@@ -327,6 +327,13 @@ class TestFordSafetyBase(common.CarSafetyTest):
     self.assertTrue(self._rx(msg))
     self.assertTrue(self.safety.get_controls_allowed())
 
+  # BluePilot: what the shared MADS tests press: the lane centering button and cruise main
+  def _lkas_button_msg(self, enabled):
+    return self._acc_button_msg(Buttons.TJA_TOGGLE if enabled else -1, 0)
+
+  def _acc_state_msg(self, enabled):
+    return self.packer.make_can_msg_safety("EngBrakeData", 0, {"BpedDrvAppl_D_Actl": 1, "CcStat_D_Actl": 3 if enabled else 0})
+
   # LKAS command
   def _lkas_command_msg(self, action: int):
     values = {

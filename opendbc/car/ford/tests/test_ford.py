@@ -13,7 +13,6 @@ from opendbc.car.ford.fingerprints import FW_VERSIONS
 from opendbc.sunnypilot.car.ford.fingerprints_ext import VIN_PLATFORMS
 from opendbc.safety.tests.libsafety import libsafety_py
 from opendbc.testing import fuzzy_test, parameterized
-from opendbc.sunnypilot.car.ford.bluepilot.mads_main_off import MadsMainOffExt
 
 
 def ford_state(CI: CarInterface) -> CarState:
@@ -361,7 +360,6 @@ class TestFordFallbackCarController(unittest.TestCase):  # BluePilot
       lkas_status_stock_values = {s: 0 for s in stub['IPMA_Data'].sigs}
       lka_stock_values = {s: 0 for s in stub['Lane_Assist_Data1'].sigs}
       pscm_lc_state = None
-      bp_mads_main_off = MadsMainOffExt(structs.CarParams())  # not TRON: sends nothing
     CC = structs.CarControl(latActive=True, enabled=True, actuators=structs.CarControl.Actuators(curvature=request))
     sent = []
     for frame in range(100):  # 1 s
